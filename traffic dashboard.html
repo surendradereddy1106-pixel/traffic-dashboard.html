@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Management Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .signal-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .signal-btn {
+            padding: 20px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .signal-btn.red {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .signal-btn.yellow {
+            background: #f39c12;
+            color: white;
+        }
+
+        .signal-btn.green {
+            background: #27ae60;
+            color: white;
+        }
+
+        .signal-btn.white {
+            background: #ecf0f1;
+            color: #333;
+            border: 2px solid #bdc3c7;
+        }
+
+        .signal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .signal-btn:active {
+            transform: scale(0.95);
+        }
+
+        .signal-status {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .status-item p {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .traffic-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .traffic-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .traffic-item:hover {
+            background: #e8eaf6;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .traffic-item-content {
+            flex: 1;
+        }
+
+        .traffic-item-road {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .traffic-item-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .traffic-item-count {
+            background: #667eea;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            margin: 0 10px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .stat-unit {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+            z-index: 1000;
+        }
+
+        .notification.success {
+            border-left: 5px solid #27ae60;
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+
+        .notification.info {
+            border-left: 5px solid #667eea;
+            background: #e8eaf6;
+            color: #667eea;
+        }
+
+        .notification.warning {
+            border-left: 5px solid #f39c12;
+            background: #fef5e7;
+            color: #f39c12;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+        }
+
+        .auto-control-section {
+            background: #e8eaf6;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .auto-control-section h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .signal-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .statistics {
+                grid-template-columns: 1fr;
+            }
+
+            .traffic-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .traffic-item-count,
+            .delete-btn {
+                margin-top: 10px;
+            }
+        }
+
+        .congestion-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .congestion-indicator.low {
+            background: #27ae60;
+        }
+
+        .congestion-indicator.medium {
+            background: #f39c12;
+        }
+
+        .congestion-indicator.high {
+            background: #e74c3c;
+        }
+
+        .road-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .road-section h3 {
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .road-section p {
+            color: #666;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚦 Traffic Management Dashboard</h1>
+            <p>Real-time traffic monitoring and signal control system</p>
+        </header>
+
+        <div class="statistics">
+            <div class="stat-card">
+                <h3>Total Vehicles</h3>
+                <div class="stat-value" id="totalVehicles">0</div>
+                <div class="stat-unit">vehicles monitored</div>
+            </div>
+            <div class="stat-card">
+                <h3>Average per Road</h3>
+                <div class="stat-value" id="averageVehicles">0</div>
+                <div class="stat-unit">vehicles</div>
+            </div>
+            <div class="stat-card">
+                <h3>Peak Direction</h3>
+                <div class="stat-value" id="peakDirection">N/A</div>
+                <div class="stat-unit">highest traffic</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Roads</h3>
+                <div class="stat-value" id="activeRoads">0</div>
+                <div class="stat-unit">roads</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <!-- Traffic Data Entry Card -->
+            <div class="card">
+                <h2>📊 Traffic Data Entry</h2>
+                <div class="form-group">
+                    <label for="roadName">Road Name:</label>
+                    <input type="text" id="roadName" placeholder="e.g., Main Street, Highway 101">
+                </div>
+                <div class="form-group">
+                    <label for="vehicleCount">Vehicle Count:</label>
+                    <input type="number" id="vehicleCount" min="0" placeholder="Enter number of vehicles">
+                </div>
+                <div class="form-group">
+                    <label for="congestionLevel">Congestion Level:</label>
+                    <select id="congestionLevel">
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="direction">Direction:</label>
+                    <select id="direction">
+                        <option value="North">North</option>
+                        <option value="South">South</option>
+                        <option value="East">East</option>
+                        <option value="West">West</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes:</label>
+                    <textarea id="notes" placeholder="Additional information..." rows="3"></textarea>
+                </div>
+                <button onclick="addTrafficData()">➕ Add Traffic Data</button>
+            </div>
+
+            <!-- Traffic Signal Control Card -->
+            <div class="card">
+                <h2>🚦 Signal Control</h2>
+                <p style="color: #666; margin-bottom: 20px;">Select the traffic signal for each direction:</p>
+                <div class="signal-controls">
+                    <button class="signal-btn red" onclick="setSignal('North', 'red')">🔴 North<br>Red</button>
+                    <button class="signal-btn yellow" onclick="setSignal('North', 'yellow')">🟡 North<br>Yellow</button>
+                    <button class="signal-btn green" onclick="setSignal('North', 'green')">🟢 North<br>Green</button>
+                    <button class="signal-btn white" onclick="setSignal('North', 'stop')">⏸️ North<br>Stop</button>
+
+                    <button class="signal-btn red" onclick="setSignal('South', 'red')">🔴 South<br>Red</button>
+                    <button class="signal-btn yellow" onclick="setSignal('South', 'yellow')">🟡 South<br>Yellow</button>
+                    <button class="signal-btn green" onclick="setSignal('South', 'green')">🟢 South<br>Green</button>
+                    <button class="signal-btn white" onclick="setSignal('South', 'stop')">⏸️ South<br>Stop</button>
+
+                    <button class="signal-btn red" onclick="setSignal('East', 'red')">🔴 East<br>Red</button>
+                    <button class="signal-btn yellow" onclick="setSignal('East', 'yellow')">🟡 East<br>Yellow</button>
+                    <button class="signal-btn green" onclick="setSignal('East', 'green')">🟢 East<br>Green</button>
+                    <button class="signal-btn white" onclick="setSignal('East', 'stop')">⏸️ East<br>Stop</button>
+
+                    <button class="signal-btn red" onclick="setSignal('West', 'red')">🔴 West<br>Red</button>
+                    <button class="signal-btn yellow" onclick="setSignal('West', 'yellow')">🟡 West<br>Yellow</button>
+                    <button class="signal-btn green" onclick="setSignal('West', 'green')">🟢 West<br>Green</button>
+                    <button class="signal-btn white" onclick="setSignal('West', 'stop')">⏸️ West<br>Stop</button>
+                </div>
+
+                <div class="signal-status">
+                    <div class="status-item">
+                        <h4>North Signal</h4>
+                        <p id="northStatus">🔴 Red</p>
+                    </div>
+                    <div class="status-item">
+                        <h4>South Signal</h4>
+                        <p id="southStatus">🔴 Red</p>
+                    </div>
+                    <div class="status-item">
+                        <h4>East Signal</h4>
+                        <p id="eastStatus">🔴 Red</p>
+                    </div>
+                    <div class="status-item">
+                        <h4>West Signal</h4>
+                        <p id="westStatus">🔴 Red</p>
+                    </div>
+                </div>
+
+                <div class="auto-control-section">
+                    <h4>🤖 Automatic Control</h4>
+                    <div class="toggle-switch">
+                        <label class="switch">
+                            <input type="checkbox" id="autoControl" onchange="toggleAutoControl()">
+                            <span class="slider"></span>
+                        </label>
+                        <span>Enable automatic signal adjustment based on traffic</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Traffic Status Card -->
+            <div class="card">
+                <h2>📍 Traffic Status</h2>
+                <div id="trafficList" class="traffic-list">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🚗</div>
+                        <p>No traffic data yet. Add some data to get started!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics & Analysis Card -->
+            <div class="card">
+                <h2>📈 Analysis</h2>
+                
+                <div class="road-section">
+                    <h3>North Road</h3>
+                    <p>Average Vehicles: <strong id="northAvg">0</strong></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="northProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="road-section">
+                    <h3>South Road</h3>
+                    <p>Average Vehicles: <strong id="southAvg">0</strong></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="southProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="road-section">
+                    <h3>East Road</h3>
+                    <p>Average Vehicles: <strong id="eastAvg">0</strong></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="eastProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="road-section">
+                    <h3>West Road</h3>
+                    <p>Average Vehicles: <strong id="westAvg">0</strong></p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="westProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button onclick="clearAllData()" style="margin-top: 20px; background: #e74c3c;">🗑️ Clear All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let trafficData = [];
+        let signalStatus = {
+            North: 'red',
+            South: 'red',
+            East: 'red',
+            West: 'red'
+        };
+        let autoControlEnabled = false;
+
+        // Add traffic data
+        function addTrafficData() {
+            const roadName = document.getElementById('roadName').value.trim();
+            const vehicleCount = parseInt(document.getElementById('vehicleCount').value);
+            const congestionLevel = document.getElementById('congestionLevel').value;
+            const direction = document.getElementById('direction').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!roadName || isNaN(vehicleCount) || vehicleCount < 0) {
+                showNotification('Please fill all required fields correctly!', 'warning');
+                return;
+            }
+
+            const data = {
+                id: Date.now(),
+                roadName,
+                vehicleCount,
+                congestionLevel,
+                direction,
+                notes,
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            trafficData.push(data);
+            showNotification(`✓ Traffic data added for ${roadName}!`, 'success');
+            clearInputs();
+            updateDisplay();
+        }
+
+        // Delete traffic data
+        function deleteTrafficData(id) {
+            trafficData = trafficData.filter(item => item.id !== id);
+            showNotification('Traffic data deleted!', 'info');
+            updateDisplay();
+        }
+
+        // Clear all inputs
+        function clearInputs() {
+            document.getElementById('roadName').value = '';
+            document.getElementById('vehicleCount').value = '';
+            document.getElementById('congestionLevel').value = 'low';
+            document.getElementById('direction').value = 'North';
+            document.getElementById('notes').value = '';
+            document.getElementById('roadName').focus();
+        }
+
+        // Set traffic signal
+        function setSignal(direction, status) {
+            signalStatus[direction] = status;
+            updateSignalStatus();
+            showNotification(`Signal for ${direction} set to ${status.toUpperCase()}!`, 'info');
+        }
+
+        // Update signal status display
+        function updateSignalStatus() {
+            const statusMap = {
+                red: '🔴 Red - Stop',
+                yellow: '🟡 Yellow - Prepare',
+                green: '🟢 Green - Go',
+                stop: '⏸️ Stop'
+            };
+
+            document.getElementById('northStatus').textContent = statusMap[signalStatus.North];
+            document.getElementById('southStatus').textContent = statusMap[signalStatus.South];
+            document.getElementById('eastStatus').textContent = statusMap[signalStatus.East];
+            document.getElementById('westStatus').textContent = statusMap[signalStatus.West];
+        }
+
+        // Toggle auto control
+        function toggleAutoControl() {
+            autoControlEnabled = document.getElementById('autoControl').checked;
+            if (autoControlEnabled) {
+                showNotification('🤖 Automatic control enabled!', 'success');
+                autoAdjustSignals();
+            } else {
+                showNotification('🤖 Automatic control disabled!', 'info');
+            }
+        }
+
+        // Automatically adjust signals based on traffic
+        function autoAdjustSignals() {
+            if (!autoControlEnabled) return;
+
+            const directionData = {};
+            trafficData.forEach(item => {
+                if (!directionData[item.direction]) {
+                    directionData[item.direction] = [];
+                }
+                directionData[item.direction].push(item.vehicleCount);
+            });
+
+            ['North', 'South', 'East', 'West'].forEach(direction => {
+                if (directionData[direction]) {
+                    const avgVehicles = directionData[direction].reduce((a, b) => a + b, 0) / directionData[direction].length;
+                    
+                    if (avgVehicles > 80) {
+                        setSignal(direction, 'green');
+                    } else if (avgVehicles > 40) {
+                        setSignal(direction, 'yellow');
+                    } else {
+                        setSignal(direction, 'red');
+                    }
+                }
+            });
+        }
+
+        // Update all displays
+        function updateDisplay() {
+            updateTrafficList();
+            updateStatistics();
+            updateAnalysis();
+            
+            if (autoControlEnabled) {
+                autoAdjustSignals();
+            }
+        }
+
+        // Update traffic list
+        function updateTrafficList() {
+            const trafficList = document.getElementById('trafficList');
+            
+            if (trafficData.length === 0) {
+                trafficList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🚗</div>
+                        <p>No traffic data yet. Add some data to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            trafficList.innerHTML = trafficData.map(item => `
+                <div class="traffic-item">
+                    <div class="traffic-item-content">
+                        <div class="traffic-item-road">
+                            <span class="congestion-indicator ${item.congestionLevel}"></span>
+                            ${item.roadName}
+                        </div>
+                        <div class="traffic-item-details">
+                            Direction: ${item.direction} | Congestion: ${item.congestionLevel.toUpperCase()}
+                            ${item.notes ? `<br>Notes: ${item.notes}` : ''}
+                            <br><small>Added at: ${item.timestamp}</small>
+                        </div>
+                    </div>
+                    <div class="traffic-item-count">${item.vehicleCount}</div>
+                    <button class="delete-btn" onclick="deleteTrafficData(${item.id})">🗑️ Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalVehicles = trafficData.reduce((sum, item) => sum + item.vehicleCount, 0);
+            const averageVehicles = trafficData.length > 0 ? Math.round(totalVehicles / trafficData.length) : 0;
+            const uniqueRoads = new Set(trafficData.map(item => item.direction)).size;
+
+            document.getElementById('totalVehicles').textContent = totalVehicles;
+            document.getElementById('averageVehicles').textContent = averageVehicles;
+            document.getElementById('activeRoads').textContent = uniqueRoads;
+
+            // Calculate peak direction
+            if (trafficData.length > 0) {
+                const directionTotals = {};
+                trafficData.forEach(item => {
+                    directionTotals[item.direction] = (directionTotals[item.direction] || 0) + item.vehicleCount;
+                });
+                const peakDirection = Object.keys(directionTotals).reduce((a, b) => 
+                    directionTotals[a] > directionTotals[b] ? a : b
+                );
+                document.getElementById('peakDirection').textContent = peakDirection;
+            }
+        }
+
+        // Update analysis
+        function updateAnalysis() {
+            const directions = ['North', 'South', 'East', 'West'];
+            const maxVehicles = trafficData.length > 0 ? Math.max(...trafficData.map(item => item.vehicleCount)) || 100 : 100;
+
+            directions.forEach(direction => {
+                const directionData = trafficData.filter(item => item.direction === direction);
+                const avg = directionData.length > 0 ? 
+                    Math.round(directionData.reduce((sum, item) => sum + item.vehicleCount, 0) / directionData.length) : 0;
+                const percentage = (avg / (maxVehicles || 100)) * 100;
+
+                document.getElementById(`${direction.toLowerCase()}Avg`).textContent = avg;
+                document.getElementById(`${direction.toLowerCase()}Progress`).style.width = percentage + '%';
+            });
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all traffic data? This cannot be undone.')) {
+                trafficData = [];
+                showNotification('All data cleared!', 'info');
+                updateDisplay();
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>
